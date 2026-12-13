@@ -1,0 +1,4 @@
+interface:
+  display_name: "What's Next"
+  short_description: "What can start now in parallel in a Linear project"
+  default_prompt: "Use $whats-next to show what I can start now in this project, what is running, and what is waiting."

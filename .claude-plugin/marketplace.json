@@ -1,0 +1,39 @@
+{
+  "name": "supersafe",
+  "owner": {
+    "name": "Supersafe",
+    "url": "https://supersafe.com"
+  },
+  "description": "Open-source agent skills and Claude Code plugins from Supersafe.",
+  "plugins": [
+    {
+      "name": "supersafe-skills",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Supersafe's open-source agent skills: ambition coaching, Linear frontier planning, doc review, UI motion craft, and Codex usage telemetry.",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "product",
+        "engineering",
+        "linear",
+        "ui-motion",
+        "doc-review"
+      ]
+    },
+    {
+      "name": "usage-band",
+      "source": "./claude-plugins/usage-band",
+      "version": "0.1.0",
+      "description": "A band above the Claude Code prompt showing 5-hour and 7-day usage left, context size, and prompt cache warmth.",
+      "category": "productivity",
+      "keywords": [
+        "claude-code",
+        "usage",
+        "context",
+        "cache",
+        "status"
+      ]
+    }
+  ]
+}

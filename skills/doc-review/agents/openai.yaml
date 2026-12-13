@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doc Review"
+  short_description: "Score docs and add hidden review metadata"
+  default_prompt: "Use $doc-review to rank these documentation pages and update their hidden review metadata."

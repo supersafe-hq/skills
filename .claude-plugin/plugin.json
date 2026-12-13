@@ -1,0 +1,29 @@
+{
+  "name": "supersafe-skills",
+  "version": "0.1.0",
+  "description": "Open-source agent skills from Supersafe: ambition coaching, Linear project frontier status, Markdown doc review, UI motion standards, and Codex usage telemetry.",
+  "author": {
+    "name": "Supersafe",
+    "url": "https://supersafe.com"
+  },
+  "homepage": "https://supersafe.com",
+  "repository": "https://github.com/supersafe-hq/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agent-skills",
+    "product",
+    "engineering",
+    "linear",
+    "motion",
+    "documentation",
+    "supersafe"
+  ],
+  "skills": [
+    "./skills/amplify-ambition",
+    "./skills/codex-usage-band",
+    "./skills/doc-review",
+    "./skills/ui-motion",
+    "./skills/whats-next"
+  ]
+}

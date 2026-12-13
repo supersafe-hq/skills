@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" data-mode="mcp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage Band</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif; }
+  body { margin: 0; color: CanvasText; background: Canvas; }
+  main { max-width: 46rem; margin: auto; padding: 1rem; }
+  h1 { font-size: .9rem; margin: 0 0 .45rem; }
+  form:not([hidden]) { display: grid; gap: .4rem; margin-bottom: .75rem; }
+  form div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  input, button { font: inherit; border: 1px solid GrayText; border-radius: .4rem; padding: .4rem .6rem; }
+  input { flex: 1 1 15rem; min-width: 0; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  p, dl, dd { margin: 0; }
+  small, .secondary { color: GrayText; }
+  #status { margin-bottom: .45rem; }
+  #status:empty { display: none; }
+  .band {
+    padding: .55rem .7rem;
+    border: 1px solid color-mix(in srgb, CanvasText 14%, Canvas);
+    border-radius: .55rem;
+    background: color-mix(in srgb, CanvasText 4%, Canvas);
+  }
+  .metrics, .cache-details {
+    font: .82rem/1.45 ui-monospace, Menlo, Consolas, monospace;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: .3rem 1rem;
+  }
+  .metrics dl { display: grid; align-content: start; gap: .25rem; }
+  .metric {
+    display: grid;
+    grid-template-columns: minmax(3.4rem, auto) minmax(1.75rem, 3.8rem) minmax(0, 1fr);
+    gap: .4rem;
+    align-items: baseline;
+  }
+  dt { font-weight: 650; }
+  .metric-link {
+    background: transparent; padding: 0; border: 0; color: LinkText; text-decoration: underline;
+  }
+  .value strong { font-weight: 600; }
+  progress {
+    width: 100%; height: .45rem; align-self: center;
+    accent-color: light-dark(#176865, #7ad8cd);
+  }
+  .metric.context-near progress { accent-color: light-dark(#855009, #f3bb64); }
+  .metric.context-high progress { accent-color: light-dark(#a73737, #ffa1a1); }
+  .context-near .value strong { color: light-dark(#855009, #f3bb64); }
+  .context-high .value strong { color: light-dark(#a73737, #ffa1a1); }
+  .warm { color: light-dark(#28652f, #a1de9d); }
+  .cold { color: light-dark(#a73737, #ffa1a1); }
+  .metric[data-kind="cache"] progress { accent-color: light-dark(#28652f, #a1de9d); }
+  .metric .unavailable { grid-column: 2 / -1; }
+  .cache-details, details {
+    border-top: 1px solid color-mix(in srgb, CanvasText 14%, Canvas);
+    margin-top: .5rem;
+  }
+  .cache-details { padding-top: .45rem; }
+  .next-cost { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .1rem .85rem; }
+  #costs { display: contents; }
+  #costs > * { white-space: nowrap; }
+  #costs strong { color: CanvasText; }
+  details {
+    padding-top: .3rem;
+    font-size: .8rem;
+  }
+  details dl { display: grid; gap: .35rem; margin: .45rem 0 .1rem; }
+  details dl div { display: grid; grid-template-columns: minmax(5rem, 7rem) 1fr; gap: .4rem; }
+  details h2 { font-size: inherit; margin: .65rem 0 .15rem; }
+  details p + p { margin-top: .35rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Usage Band</h1>
+  <form>
+    <label for="thread">Codex chat ID</label>
+    <div>
+      <input id="thread" required spellcheck="false" autocomplete="off" aria-describedby="hint">
+      <button>Refresh</button>
+    </div>
+    <small id="hint">Copy the chat ID from /status. The panel refreshes every 30 seconds.</small>
+  </form>
+  <p id="status" role="status"></p>
+  <section class="band" id="band" aria-label="Recorded usage" hidden>
+    <div class="metrics">
+      <dl id="quotas" aria-label="Quota used"></dl>
+      <dl id="session" aria-label="Context and cache"></dl>
+    </div>
+    <section class="cache-details" aria-label="Cache and next-message costs">
+      <p class="secondary"><strong id="cache-state">UNKNOWN</strong>
+        · <span id="cache-request">No recorded request</span>
+        · idle <span id="cache-idle">—</span>
+        · cache lifetime <span aria-label="Unavailable">—</span>
+        · time left <span aria-label="Unavailable">—</span></p>
+      <p class="secondary"><strong id="recache-tokens">—</strong> tokens to re-cache if cold<span id="cache-context"></span></p>
+      <p class="next-cost secondary"><span>next message</span>
+        <span id="costs" class="secondary">—</span></p>
+    </section>
+    <details id="reading-details">
+      <summary>Reading details</summary>
+      <h2 id="quota-heading" tabindex="-1">Usage</h2>
+      <dl id="quota-details"></dl>
+      <p><a href="https://chatgpt.com/codex/settings/usage" target="_blank" rel="noopener">Open Codex usage settings</a> for live limits.</p>
+      <h2 id="context-heading" tabindex="-1">Context</h2>
+      <dl id="context-details"></dl>
+      <p id="context-threshold"></p>
+      <p>To compact this chat, type <code>/compact</code> in the Codex composer beside this panel and run the command.</p>
+      <h2 id="cache-heading" tabindex="-1">Cache and cost</h2>
+      <p>Warm means the latest recorded request had cache hits. Cold means it had zero. Cache expiry is unknown. Idle time alone incurs no token charges.</p>
+      <p id="cost-advice" hidden></p>
+      <p id="compact-advice" hidden></p>
+      <p id="cost-basis" class="secondary" hidden></p>
+      <p><a href="https://artificialanalysis.ai/agents/coding-agents/codex" target="_blank" rel="noopener">Compare Codex models on Artificial Analysis</a>
+        · <a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking/" target="_blank" rel="noopener">Benchmark methodology</a></p>
+      <dl id="cache-details"></dl>
+    </details>
+  </section>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const input = document.querySelector("#thread");
+  const status = document.querySelector("#status");
+  const band = document.querySelector("#band");
+  const quotas = document.querySelector("#quotas");
+  const session = document.querySelector("#session");
+  const readingDetails = document.querySelector("#reading-details");
+  const detailGroups = {
+    quota: document.querySelector("#quota-details"),
+    context: document.querySelector("#context-details"),
+    cache: document.querySelector("#cache-details"),
+  };
+  const cacheState = document.querySelector("#cache-state");
+  const cacheRequest = document.querySelector("#cache-request");
+  const cacheIdle = document.querySelector("#cache-idle");
+  const cacheContext = document.querySelector("#cache-context");
+  const recacheTokens = document.querySelector("#recache-tokens");
+  const contextThreshold = document.querySelector("#context-threshold");
+  const costs = document.querySelector("#costs");
+  const costBasis = document.querySelector("#cost-basis");
+  const costAdvice = document.querySelector("#cost-advice");
+  const compactAdvice = document.querySelector("#compact-advice");
+  const local = document.documentElement.dataset.mode === "local";
+  const detached = location.protocol === "file:" || (!local && window.parent === window);
+  const integer = new Intl.NumberFormat();
+  const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+  const time = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+  const contextWarnAt = 120_000;
+  const contextQualityLimit = 160_000;
+  const credits = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  const usdCents = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });
+  const usd = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+  const pending = new Map();
+  let rpcId = 0;
+  let selected = "";
+  let requestVersion = 0;
+  let refreshing = false;
+
+  function send(method, params, id) {
+    const message = { jsonrpc: "2.0", method, params };
+    if (id !== undefined) message.id = id;
+    window.parent.postMessage(message, "*");
+  }
+
+  function request(method, params) {
+    const id = ++rpcId;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error("The desktop app did not respond."));
+      }, 10000);
+      pending.set(id, { resolve, reject, timeout });
+      send(method, params, id);
+    });
+  }
+
+  function element(tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+
+  function metric(group, label, kind, value, secondary, fill, description, state = "") {
+    const row = element("div", "");
+    row.className = "metric";
+    if (state) row.classList.add(state);
+    row.dataset.kind = kind;
+    const title = element("dt", "");
+    const link = element("button", label);
+    link.type = "button";
+    link.className = "metric-link";
+    link.setAttribute("aria-label", label + " details");
+    link.setAttribute("aria-controls", "reading-details");
+    link.addEventListener("click", () => {
+      readingDetails.open = true;
+      document.querySelector("#" + kind + "-heading").focus();
+    });
+    title.append(link);
+    row.append(title);
+    const reading = element("dd", "");
+    reading.className = value ? "value" : "unavailable secondary";
+    if (value) {
+      const meter = element("dd", "");
+      if (Number.isFinite(fill)) {
+        const bar = document.createElement("progress");
+        bar.max = 1;
+        bar.value = Math.max(0, Math.min(1, fill));
+        bar.setAttribute("aria-label", description);
+        meter.append(bar);
+      }
+      row.append(meter);
+      const headline = element("strong", value);
+      headline.className = state;
+      reading.append(headline, " ");
+    }
+    const note = element("span", secondary);
+    note.className = "secondary";
+    reading.append(note);
+    row.append(reading);
+    group.append(row);
+  }
+
+  function detail(group, label, value, recordedAt) {
+    const row = element("div", "");
+    const reading = element("dd", value);
+    if (recordedAt) {
+      reading.append(document.createElement("br"),
+        element("small", "Recorded " + time.format(new Date(recordedAt))));
+    }
+    row.append(element("dt", label), reading);
+    detailGroups[group].append(row);
+  }
+
+  function quotaLabel(window) {
+    const minutes = window.minutes;
+    let label = window.kind;
+    if (minutes > 0) {
+      if (minutes % 1440 === 0) label = minutes / 1440 + "d";
+      else if (minutes % 60 === 0) label = minutes / 60 + "h";
+      else label = minutes + "m";
+    }
+    return window.bucket === "codex" ? label : window.bucket + " " + label;
+  }
+
+  function duration(minutes) {
+    if (minutes >= 1440) return Math.floor(minutes / 1440) + "d " + Math.floor(minutes % 1440 / 60) + "h";
+    if (minutes >= 60) return Math.floor(minutes / 60) + "h " + minutes % 60 + "m";
+    return minutes + "m";
+  }
+
+  function formatPrice(amount) {
+    return (amount > 0 && amount < .01 ? usd : usdCents).format(amount);
+  }
+
+  function renderCosts(estimates, afterCompaction) {
+    costs.replaceChildren();
+    costBasis.hidden = !estimates.length;
+    costAdvice.hidden = true;
+    compactAdvice.hidden = true;
+    if (!estimates.length) {
+      costs.textContent = "—";
+      return;
+    }
+
+    for (const estimate of estimates) {
+      const { cold, observed } = estimate.credits;
+      const reusedCache = observed != null && observed < cold;
+      const amount = estimate.usd?.observed ?? estimate.usd?.cold;
+      const price = amount == null ? "—" : formatPrice(amount);
+      const value = estimate.model + " " + price + (estimate.recorded_model ? " (you)" : "");
+      costs.append(element(estimate.recorded_model ? "strong" : "span", value));
+      let breakdown = credits.format(cold) + " credits cold";
+      if (reusedCache) breakdown = credits.format(observed) + " credits at last hit rate · " + breakdown;
+      if (estimate.usd) {
+        const dollars = usd.format(estimate.usd.cold) + " cold";
+        breakdown += " · " + (reusedCache ? usd.format(estimate.usd.observed) + " at last hit rate / " : "") +
+          dollars;
+      }
+      detail("cache", estimate.model, breakdown);
+    }
+    costBasis.textContent = "USD estimates use Standard API input and output rates for the last request’s token counts. " +
+      "“You” marks the most recently measured model and uses its recorded cache hits. Other models assume a cold cache. " +
+      "Separate API cache-write charges are excluded. Credits use the Codex rate card.";
+
+    const current = estimates.find(estimate => estimate.recorded_model);
+    if (afterCompaction || !current?.usd) return;
+    const dollars = current.usd;
+    costAdvice.hidden = false;
+    if (current.cold_break_even_input == null) {
+      costAdvice.textContent = "A similar request with a cold cache would cost about " +
+        formatPrice(dollars.cold) + ". If the next task needs less history, a shorter context reduces the cold input cost.";
+      return;
+    }
+
+    costAdvice.textContent = "A similar request would cost about " + formatPrice(dollars.observed) +
+      " at the last hit rate or " + formatPrice(dollars.cold) + " cold. Use the cold estimate if you want to budget for a cache miss.";
+    compactAdvice.hidden = false;
+    compactAdvice.textContent = "A cold request would match the cached estimate at about " +
+      compact.format(current.cold_break_even_input) + " input tokens. Consider compacting when you can work with a much shorter history " +
+      "or need room in the context window. The comparison assumes the same output size and excludes the compaction request itself.";
+  }
+
+  function render(snapshot) {
+    const focusedMetric = document.activeElement?.classList.contains("metric-link")
+      ? document.activeElement.getAttribute("aria-label") : null;
+    quotas.replaceChildren();
+    session.replaceChildren();
+    for (const group of Object.values(detailGroups)) group.replaceChildren();
+    band.hidden = false;
+    for (const window of snapshot.windows) {
+      const reset = window.resets_at && new Date(window.resets_at * 1000);
+      const used = window.used_percent == null ? null : window.used_percent / 100;
+      const stale = reset && reset.getTime() <= Date.now();
+      const label = quotaLabel(window);
+      const value = !stale && used != null ? percent.format(used) : "";
+      const note = stale ? "Awaiting new reading"
+        : reset ? duration(Math.ceil((reset.getTime() - Date.now()) / 60000)) : "";
+      metric(quotas, label, "quota", value, note || (value ? "" : "No reading"), stale ? null : used,
+        label + " quota used");
+      const pace = window.projected_used_percent;
+      const projection = !stale && Number.isFinite(pace)
+        ? " · At recorded pace: " + percent.format(pace / 100) + " used by reset" : "";
+      detail("quota", label + " quota", (value ? value + " used" : stale ? note : "No reading") +
+        (reset ? " · Reset " + time.format(reset) : "") + projection, window.recorded_at);
+    }
+    if (!snapshot.windows.length) metric(quotas, "Quota", "quota", "", "No reading");
+
+    const context = snapshot.context;
+    const aboveLimit = context?.used > contextQualityLimit;
+    const limitLabel = compact.format(contextQualityLimit);
+    const contextFill = context?.used != null && context.capacity ? context.used / context.capacity : null;
+    contextThreshold.textContent = "Your context quality threshold is " + limitLabel + " tokens." +
+      (aboveLimit ? " This chat is " + compact.format(context.used - contextQualityLimit) + " tokens over." : "");
+    cacheContext.textContent = contextFill == null ? "" :
+      " · " + percent.format(contextFill) + " of " + compact.format(context.capacity) + " context";
+    if (context?.used != null) {
+      const used = compact.format(context.used);
+      const state = aboveLimit ? "context-high" : context.used >= contextWarnAt ? "context-near" : "";
+      const description = aboveLimit ? "Context used, above your " + limitLabel + " quality threshold" : "Context used";
+      metric(session, "Context", "context", contextFill == null ? used + " tokens" : percent.format(contextFill),
+        contextFill == null ? "" : used + " / " + compact.format(context.capacity), contextFill, description, state);
+      detail("context", "Context", integer.format(context.used) +
+        (context.capacity ? " / " + integer.format(context.capacity) : "") + " tokens used", context.recorded_at);
+    } else {
+      metric(session, "Context", "context", "",
+        snapshot.after_compaction ? "Awaiting reading after compaction" : "No reading");
+    }
+
+    const cache = snapshot.cache;
+    recacheTokens.textContent = Number.isFinite(cache?.input) ? "≈" + compact.format(cache.input) : "—";
+    const state = cache?.cached == null ? "unknown" : cache.cached > 0 ? "warm" : "cold";
+    const recorded = cache?.recorded_at && Date.parse(cache.recorded_at);
+    cacheState.textContent = state.toUpperCase();
+    cacheState.className = state;
+    cacheIdle.textContent = Number.isFinite(recorded)
+      ? duration(Math.max(0, Math.floor((Date.now() - recorded) / 60000))) : "—";
+    if (cache?.cached != null) {
+      const fill = cache.input ? cache.cached / cache.input : null;
+      const hits = fill == null ? compact.format(cache.cached) + " cached tokens" : percent.format(fill) + " hits";
+      metric(session, "Cache", "cache", state, hits, fill, "Last request’s cache hit rate", state);
+      cacheRequest.textContent = "last request " + hits;
+      detail("cache", "Cache", integer.format(cache.cached) +
+        (cache.input ? " / " + integer.format(cache.input) : "") + " input tokens cached on the last request",
+        cache.recorded_at);
+    } else {
+      metric(session, "Cache", "cache", "unknown", "no reading");
+      cacheRequest.textContent = "No recorded cache hits";
+    }
+    renderCosts(snapshot.estimates ?? [], snapshot.after_compaction);
+    if (focusedMetric) {
+      Array.from(band.querySelectorAll(".metric-link"))
+        .find(link => link.getAttribute("aria-label") === focusedMetric)?.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || event.data?.jsonrpc !== "2.0") return;
+    const message = event.data;
+    const handler = pending.get(message.id);
+    if (handler) {
+      clearTimeout(handler.timeout);
+      pending.delete(message.id);
+      if (message.error) handler.reject(new Error(message.error.message));
+      else if (message.result === undefined) handler.reject(new Error("This view has no active Usage Band connection."));
+      else handler.resolve(message.result);
+    }
+    if (message.method === "ui/notifications/tool-result") {
+      const snapshot = message.params?.structuredContent;
+      if (snapshot?.thread_id && !selected) {
+        input.value = selected = snapshot.thread_id;
+        form.hidden = true;
+        render(snapshot);
+      }
+    }
+  });
+
+  const ready = local || detached ? Promise.resolve() : request("ui/initialize", {
+    appInfo: { name: "Usage Band", version: "0.1.0" },
+    appCapabilities: {},
+    protocolVersion: "2026-01-26",
+  }).then(() => send("ui/notifications/initialized", {}));
+  ready.catch((error) => { status.textContent = error.message; });
+
+  async function refresh(threadId) {
+    const version = ++requestVersion;
+    refreshing = true;
+    try {
+      await ready;
+      let snapshot;
+      if (local) {
+        const response = await fetch("./usage", { cache: "no-store" });
+        if (!response.ok) throw new Error("The local Usage Band server did not respond.");
+        snapshot = await response.json();
+        if (snapshot.error) throw new Error(snapshot.error);
+      } else {
+        const result = await request("tools/call", {
+          name: "read_usage_band",
+          arguments: { thread_id: threadId },
+        });
+        if (result.isError) throw new Error(result.content?.[0]?.text || "Could not read usage.");
+        snapshot = result.structuredContent;
+        if (!snapshot || snapshot.thread_id !== threadId) throw new Error("Chat ID did not match.");
+      }
+      if (version !== requestVersion) return;
+      render(snapshot);
+      status.textContent = "";
+    } catch (error) {
+      if (version === requestVersion) status.textContent = error.message;
+    } finally {
+      if (version === requestVersion) refreshing = false;
+    }
+  }
+
+  if (detached) {
+    form.hidden = true;
+    status.textContent = "This file has no connection to Codex. Ask Codex to open the Usage Band panel.";
+  } else if (local) {
+    form.hidden = true;
+    status.textContent = "Reading usage…";
+    refresh();
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const threadId = input.value.trim().toLowerCase();
+    if (threadId !== selected) band.hidden = true;
+    selected = threadId;
+    status.textContent = "Reading usage…";
+    refresh(selected);
+  });
+  setInterval(() => {
+    if ((local || selected) && !refreshing && !document.hidden) refresh(selected);
+  }, 30000);
+</script>
+</body>
+</html>

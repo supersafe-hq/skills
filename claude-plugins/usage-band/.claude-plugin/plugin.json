@@ -1,0 +1,13 @@
+{
+  "name": "usage-band",
+  "version": "0.1.0",
+  "description": "A band above the Claude Code prompt showing 5-hour and 7-day usage left, context size, and prompt cache warmth",
+  "author": {
+    "name": "Supersafe",
+    "url": "https://supersafe.com"
+  },
+  "homepage": "https://supersafe.com",
+  "repository": "https://github.com/supersafe-hq/skills",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

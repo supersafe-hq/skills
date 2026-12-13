@@ -1,0 +1,22 @@
+{
+  "name": "supersafe-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source agent skills and plugins from Supersafe.",
+  "homepage": "https://supersafe.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/supersafe-hq/skills"
+  },
+  "license": "MIT",
+  "scripts": {
+    "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "check-plugin-version": "node scripts/sync-plugin-version.mjs --check",
+    "sync-plugin-version": "node scripts/sync-plugin-version.mjs",
+    "test:codex-usage-band": "python3 -m unittest discover -s skills/codex-usage-band/tests -p 'test_*.py' && node --test skills/codex-usage-band/tests/panel.test.mjs",
+    "check": "npm run check-frontmatter && npm run check-plugin-version && npm run test:codex-usage-band"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}
