@@ -13,7 +13,7 @@ Let the ambition grow as far as you can imagine. Keep the next step one notch ou
 
 ## Find the ceiling
 
-Read what you can about the topic. With no topic, start in the current folder. When only the user can tell you who it is for, what they want, or what they have tried, ask one or two short questions before the first card.
+Read what you can about the topic. With no topic, start in the current folder. Ask when the answer would change what you push.
 
 Imagine their plan succeeds exactly as written. What would they still wish they had gone for?
 
@@ -25,7 +25,7 @@ For anything made or sold, find out who uses it, who pays, and why they choose i
 
 Check for open `[AMB]` issues first so you can pick up where the user left off.
 
-Show one card, offer the three options, and wait. Keep every reply short: say the one thing that matters most and let them answer.
+Show one card, offer the three options, and wait.
 
 ```markdown
 ### A1. <Short title that names the bold outcome>

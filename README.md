@@ -94,7 +94,7 @@ npx skills@1.10.1 add https://github.com/supersafe-hq/skills/tree/<full-sha>/ski
 
 ### Push past outdated ceilings — [`/amplify-ambition`](./skills/amplify-ambition/SKILL.md)
 
-Most plans are kept small by an assumption nobody has tested: an outdated cost, a habit, a fear, or someone else's standard. `/amplify-ambition` finds it and pushes past it, for any product (software, hardware, furniture, hats) and any part of life, such as your health, a skill, or a relationship. It reads whatever evidence exists, asks a question or two when only you know the answer, then shows one card at a time. Each card pairs a bold outcome with one step just outside your comfort zone. Push a card further, track up to three, and start the first step before the session ends. Tracked ambitions become issues when the work lives in an issue tracker, and otherwise stay in the chat.
+Most plans are kept small by an assumption nobody has tested: an outdated cost, a habit, a fear, or someone else's standard. `/amplify-ambition` finds it and pushes past it, for any product (software, hardware, furniture, hats) and any part of life, such as your health, a skill, or a relationship. It reads whatever evidence exists, asks when your answer would change the idea, and shows one card at a time. Each card pairs a bold outcome with one step just outside your comfort zone. Push a card further, track up to three, and start the first step before the session ends. Tracked ambitions become issues when the work lives in an issue tracker, and otherwise stay in the chat.
 
 ### Know what can start in parallel right now — [`/whats-next`](./skills/whats-next/SKILL.md)
 
