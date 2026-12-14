@@ -94,7 +94,7 @@ npx skills@1.10.1 add https://github.com/supersafe-hq/skills/tree/<full-sha>/ski
 
 ### Push past outdated ceilings — [`/amplify-ambition`](./skills/amplify-ambition/SKILL.md)
 
-Most roadmaps are still priced at what software cost last year. `/amplify-ambition` reads your repo, issues, and local agent session logs behind the scenes, then runs a tight, one-card-at-a-time coaching interview to expose hidden ceilings, escalate promising directions, log up to three tracked targets in your issue tracker, and push you straight into action.
+Most plans are kept small by an assumption nobody has tested: an outdated cost, a habit, a fear, or someone else's standard. `/amplify-ambition` finds it and pushes past it, for any product (software, hardware, furniture, hats) and any part of life, such as your health, a skill, or a relationship. It reads whatever evidence exists, asks when your answer would change the idea, and shows one card at a time. Each card pairs a bold outcome with one step just outside your comfort zone. Push a card further, track up to three, and start the first step before the session ends. Tracked ambitions become issues when the work lives in an issue tracker, and otherwise stay in the chat.
 
 ### Know what can start in parallel right now — [`/whats-next`](./skills/whats-next/SKILL.md)
 
@@ -124,7 +124,7 @@ Skills split along one axis: who invokes them. **User-invoked** skills (`disable
 
 | Skill | What it does |
 | --- | --- |
-| [`/amplify-ambition`](./skills/amplify-ambition/SKILL.md) | Grounded product and workflow coaching interview that exposes outdated ceilings and turns up to three frontier ideas into tracked issues. |
+| [`/amplify-ambition`](./skills/amplify-ambition/SKILL.md) | Grounded coaching interview for any product, project, or area of life that exposes outdated ceilings and turns up to three frontier ideas into tracked ambitions. |
 | [`/whats-next`](./skills/whats-next/SKILL.md) | Live frontier report for a Linear project + GitHub PRs: what can start in parallel now, what collides, what's running, and what's waiting. |
 
 ### Model-invoked skills
