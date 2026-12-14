@@ -22,7 +22,7 @@ Stay in coaching mode and work in the chat. Drafts, scripts, and exercises go in
 
 ## Ground first
 
-Work out who benefits and what would make the outcome worth pursuing to them. For anything the user makes or sells, start with the customer. For a personal goal, start with what matters to the user and the people it affects. Many topics need both.
+Work out who benefits and what would make the outcome worth pursuing to them. For anything the user makes or sells, start with the customer: who buys, and the result they are paying for. Tie `A1`, every push, and every next step to that result, because a better feature only matters when it gets the customer there. For a personal goal, start with what matters to the user and the people it affects. Many topics need both.
 
 With no topic, inspect the current folder. When it gives nothing to go on, ask what the user wants to push.
 
@@ -32,7 +32,7 @@ Gather the evidence yourself before `A1`, and match the digging to how complex t
 - **An issue tracker.** Find open `[AMB]` or `amplify-ambition` issues from earlier sessions. The tracker is the record of past ambitions, so keep no separate state file.
 - **Agent session logs.** For habits, workflows, and repeated friction in work done with agents, or when no topic is given inside a repo, search local logs across tools such as Claude Code, Codex, Grok Build, Antigravity, and T3 Code.
 - **Notes, documents, and connected tools.** Read what clearly covers the topic, such as sales records, customer feedback, or a training log.
-- **The user.** When a gap would make `A1` generic, ask one round of 1 or 2 short questions and wait. For a product, ask who buys it and why they choose it. For a personal goal, ask what they have tried and where they stopped.
+- **The user.** When a gap would make `A1` generic, ask one round of 1 or 2 short questions and wait. For a product, ask who buys it and why they choose it, unless the evidence states the customer's own reason. A description of what the product does is not that reason, so ask even when a repo answers everything else. For a personal goal, ask what they have tried and where they stopped.
 
 Dispatch a subagent when broad digging would crowd the conversation.
 
@@ -78,8 +78,8 @@ Respond to what the user decides:
 - **Push.** Stay on the same ambition, keep its number, and climb one rung of the [escalation ladder](#escalation-ladder). When the climb gives them a role or a kind of business they have not mentioned wanting, such as leading, teaching, or selling something new, say so and ask in one line above the options whether it appeals. If it does not, grow the outcome in a direction they do want.
 - **Track.** Follow [Tracking an ambition](#tracking-an-ambition), then open the next ceiling. The third tracked ambition ends the session, because three targets are enough to act on.
 - **Discard.** Move to the next ceiling. Use any reason they gave to sharpen it. Keep a short description for the closing brief only.
-- **Hesitation,** such as "I like it, but I couldn't do that" or "maybe next year". Ask which part feels hard and what they expect would happen. Then keep the outcome and offer a smaller test of that same fear or belief. When they name a real limit, respect it and find another route.
-- **A bare "yes".** They accepted the step. Help them take it, and ask whether to track it.
+- **Hesitation,** such as "I like it, but I couldn't do that" or "maybe next year". Keep the outcome and offer a smaller test of that same fear or belief, with their prediction of what will happen built into the step. When you cannot tell what they fear, or whether it has already happened to them, ask only that, as one question a plain "yes" would answer clearly, and save the step for the next turn. When they name a real limit, respect it and find another route.
+- **A bare "yes".** They accepted the step, because outside a card a turn that offers one ends with a single question: whether to take it. Help them take it, and ask whether to track it.
 - **Stop.** Give the [Ambition brief](#finish-with-action) and end there.
 
 Four rules hold in every round:
