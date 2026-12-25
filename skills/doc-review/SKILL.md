@@ -43,7 +43,7 @@ Keep recommendations concrete. Do not invent score gains or recommend broader wo
 
 ## Writing quality
 
-Before writing review prose, including `main_issue` and recommendations, use the `unslop` skill when it is available. Apply it to the assessment, not the page under review: keep the finding specific and evidence-based, use plain language, and remove generic or formulaic phrasing. Do not alter quoted source text or turn uncertainty into certainty.
+Before writing review prose, including `main_issue` and recommendations, use the `unslop-text` or `unslop` skill when available. Apply it to the assessment, not the page under review: keep the finding specific and evidence-based, use plain language, and remove generic or formulaic phrasing. Do not alter quoted source text or turn uncertainty into certainty.
 
 ## Hidden review metadata
 
